@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейро-Квиз: Мозг vs Гаджеты</title>
+    <style>
+        :root {
+            --bg-color: #0a192f; /* Глубокий темно-синий */
+            --card-bg: #112240; /* Светлее для карточек */
+            --accent: #64ffda; /* Мятно-голубой неон */
+            --text-main: #ccd6f6;
+            --text-dim: #8892b0;
+            --success: #2ecc71;
+            --error: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            max-width: 700px;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .brain-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px var(--accent));
+        }
+
+        h1 {
+            color: var(--accent);
+            font-size: 2.5rem;
+            margin: 0;
+        }
+
+        .score-board {
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 0.6s forwards ease-out;
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 12px 0;
+            background: transparent;
+            border: 2px solid #233554;
+            border-radius: 12px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.645, 0.045, 0.355, 1);
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+            background: rgba(100, 255, 218, 0.05);
+            transform: translateX(5px);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .option.wrong {
+            border-color: var(--error);
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--error);
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(100, 255, 218, 0.05);
+            border-left: 4px solid var(--accent);
+            display: none;
+            font-style: italic;
+            color: var(--text-dim);
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        footer {
+            margin-top: 50px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brain-icon">🧠</div>
+    <h1>Neuro-Architecture</h1>
+    <p>Найди одно <b>ЛОЖНОЕ</b> утверждение в каждом блоке</p>
+    <div class="score-board">Счет: <span id="score">0</span> / 5</div>
+</header>
+
+<div class="container" id="quiz-container"></div>
+
+<footer>Разработано в коллаборации с Gemini 3 Flash</footer>
+
+<script>
+    const questions = [
+        {
+            title: "1. Память и Внимание",
+            options: [
+                { text: "Наличие смартфона рядом снижает концентрацию, даже если он выключен.", isLie: false },
+                { text: "Мозг физически заменил области долгосрочной памяти встроенными нейро-чипами для связи с Google.", isLie: true },
+                { text: "Фрагментарное внимание мешает мозгу входить в состояние глубокой концентрации.", isLie: false }
+            ],
+            explain: "Ложь! Биологических нейро-чипов у нас пока нет. Мозг лишь меняет стратегию: он запоминает 'путь' к информации, а не саму информацию."
+        },
+        {
+            title: "2. Навигация и GPS",
+            options: [
+                { text: "У активных пользователей GPS снижается активность в гиппокампе.", isLie: false },
+                { text: "Лондонские таксисты имеют увеличенный гиппокамп из-за тренировки памяти.", isLie: false },
+                { text: "У людей в мочке уха нашли микро-частицы железа для ориентации по магнитным полюсам.", isLie: true }
+            ],
+            explain: "Ложь! У человека нет органа магнитного чувства. Мы полностью полагаемся на визуальные ориентиры и приборы."
+        },
+        {
+            title: "3. Социальный мозг",
+            options: [
+                { text: "Лайки вызывают выброс дофамина, сравнимый с приемом вкусной пищи.", isLie: false },
+                { text: "Организм подростков начал вырабатывать гормон 'скроллин' для защиты глаз.", isLie: true },
+                { text: "Избыток экранов может мешать развитию навыка распознавания живых эмоций.", isLie: false }
+            ],
+            explain: "Ложь! Никакого гормона 'скроллина' не существует. Эволюция не успевает за технологиями так быстро."
+        },
+        {
+            title: "4. Сон и Свет",
+            options: [
+                { text: "Синий свет отключает выработку мелатонина (гормона сна).", isLie: false },
+                { text: "Ночной режим телефона (желтый свет) полностью нейтрализует вред для мозга.", isLie: true },
+                { text: "Недостаток сна из-за гаджетов мешает мозгу очищаться от токсинов.", isLie: false }
+            ],
+            explain: "Ложь! Желтый фильтр лишь немного снижает нагрузку, но не спасает от общего возбуждения мозга контентом."
+        },
+        {
+            title: "5. Физические изменения",
+            options: [
+                { text: "У геймеров кости черепа начали менять форму под наушники и нагрузку.", isLie: true },
+                { text: "Мозг выделяет больше ресурсов на обработку сигналов от больших пальцев рук.", isLie: false },
+                { text: "Интернет-зависимость меняет структуру белого вещества мозга.", isLie: false }
+            ],
+            explain: "Ложь! Форма черепа не меняется от внешних факторов вроде наушников или игр. Это популярный интернет-миф."
+        }
+    ];
+
+    let currentScore = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        questions.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.style.animationDelay = `${qIndex * 0.2}s`;
+            card.innerHTML = `<h2>${q.title}</h2>`;
+
+            q.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerText = opt.text;
+                btn.onclick = () => {
+                    if (opt.isLie) {
+                        btn.classList.add('correct');
+                        currentScore++;
+                        document.getElementById('score').innerText = currentScore;
+                    } else {
+                        btn.classList.add('wrong');
+                    }
+                    const exp = card.querySelector('.explanation');
+                    exp.style.display = 'block';
+                    card.querySelectorAll('.option').forEach(b => b.style.pointerEvents = 'none');
+                };
+                card.appendChild(btn);
+            });
+
+            const explanation = document.createElement('div');
+            explanation.className = 'explanation';
+            explanation.innerHTML = `<strong>Разгадка:</strong> ${q.explain}`;
+            card.appendChild(explanation);
+            
+            container.appendChild(card);
+        });
+    }
+
+    renderQuiz();
+</script>
+
+</body>
+</html>
